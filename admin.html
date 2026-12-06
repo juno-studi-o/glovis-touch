@@ -69,7 +69,7 @@ input,select,textarea{font:15px "Pretendard",sans-serif;color:var(--ink)}
 </section>
 
 <style>
-.dash{padding:36px 0 80px}
+.dash{padding-top:36px;padding-bottom:80px}
 .top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
 .top h1{font-size:clamp(26px,3vw,38px);font-weight:800}
 .top .sub{color:var(--muted);margin-top:6px}
@@ -95,6 +95,40 @@ td textarea{width:100%;min-width:160px;min-height:38px;padding:6px 8px;border:1p
 .nowrap{white-space:nowrap}
 .empty{padding:60px 16px;text-align:center;color:var(--muted)}
 .saved{color:var(--sky);font-size:12px;display:block;min-height:1em}
+.ckt{display:none}
+@media(max-width:760px){
+ .gnb .in{height:64px;gap:10px}.gnb img{height:46px}.gnb b{font-size:15px}
+ .dash{padding-top:22px;padding-bottom:60px}
+ .top{flex-direction:column;align-items:stretch;gap:12px;margin-bottom:16px}
+ .top h1{font-size:26px}
+ .top>div:last-child{display:grid!important;grid-template-columns:1fr 1fr}
+ .top .pill{width:100%;padding:0 10px}
+ .stats{margin-bottom:18px}.stats div{padding:14px 12px}.stats b{font-size:26px}
+ .tools{display:grid;grid-template-columns:1fr 1fr}
+ .tools input{grid-column:1/-1}
+ .tools select,.tools input{width:100%;font-size:16px}
+ .scroll{overflow:visible;border-top:0}
+ table{min-width:0;display:block}
+ thead{display:none}
+ tbody{display:grid;gap:12px}
+ tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:16px;border:1px solid var(--line);border-top:2px solid var(--ink);background:#fff}
+ tr.done{background:#f7f9fc}
+ td{display:block;border:0!important;padding:0;text-align:left;white-space:normal!important;font-size:15px}
+ td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);margin-bottom:1px}
+ td.no{display:none}
+ td.nm,td.ph{font-size:17px}
+ td.nm::before,td.ph::before,td.dt::before{display:none}
+ td.dt{grid-column:1/-1;order:-1;font-size:12px;color:var(--muted)}
+ td.full{grid-column:1/-1}
+ td.nt.none{display:none}
+ td.ckc{grid-column:1/-1}
+ td.ckc::before{display:none}
+ td.ckc label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
+ .ckt{display:inline}
+ td textarea{font-size:16px;min-height:44px}
+ td.empty{grid-column:1/-1}
+ tbody tr:has(td.empty){display:block;border:0;padding:0}
+}
 </style>
 <main class="wrap dash" id="dash" hidden>
   <div class="top">
@@ -152,10 +186,10 @@ function render(){
   $('stats').innerHTML=`<div><b>${total}</b><span>전체 신청</span></div><div><b>${todo}</b><span>미연락</span></div><div><b>${weekly}</b><span>토요일 매주 가능</span></div><div><b>${total?Math.round(all.filter(r=>r.touch_exp!=='처음').length/total*100):0}%</b><span>터치럭비 경험자</span><small>${esc(top)}</small></div>`;
   const rows=filtered();
   $('rows').innerHTML=rows.length?rows.map((r,i)=>`<tr class="${r.contacted?'done':''}" data-id="${r.id}">
-    <td>${rows.length-i}</td><td class="nowrap">${fmt(r.created_at)}</td><td class="nowrap"><b>${esc(r.name)}</b></td><td class="nowrap"><a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></td>
-    <td class="nowrap">${esc(r.position)}</td><td>${esc(r.birth_year)}</td><td class="nowrap">${esc(r.touch_exp)}</td><td class="nowrap">${esc(r.purpose)}</td><td class="nowrap">${esc(r.saturday)}</td><td>${esc(r.uniform_size)}</td>
-    <td class="l">${esc(r.message)}</td><td><input type="checkbox" class="ck" ${r.contacted?'checked':''} aria-label="${esc(r.name)} 연락 완료"></td>
-    <td><textarea class="mm" maxlength="500" aria-label="${esc(r.name)} 메모">${esc(r.memo)}</textarea><span class="saved"></span></td></tr>`).join(''):'<tr><td colspan="13" class="empty">'+(all.length?'조건에 맞는 신청이 없습니다.':'아직 접수된 신청이 없습니다.')+'</td></tr>';
+    <td class="no" data-l="번호">${rows.length-i}</td><td class="nowrap dt" data-l="신청일">${fmt(r.created_at)}</td><td class="nowrap nm" data-l="이름"><b>${esc(r.name)}</b></td><td class="nowrap ph" data-l="연락처"><a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></td>
+    <td class="nowrap" data-l="포지션">${esc(r.position)}</td><td data-l="출생연도">${esc(r.birth_year)||'-'}</td><td class="nowrap" data-l="터치럭비 경험">${esc(r.touch_exp)}</td><td class="nowrap" data-l="참여 목적">${esc(r.purpose)}</td><td class="nowrap" data-l="토요일 참여">${esc(r.saturday)}</td><td data-l="사이즈">${esc(r.uniform_size)}</td>
+    <td class="l full nt${r.message?'':' none'}" data-l="전달 사항">${esc(r.message)}</td><td class="ckc" data-l="연락 완료"><label><input type="checkbox" class="ck" ${r.contacted?'checked':''} aria-label="${esc(r.name)} 연락 완료"><span class="ckt">연락 완료</span></label></td>
+    <td class="full" data-l="메모"><textarea class="mm" maxlength="500" placeholder="메모" aria-label="${esc(r.name)} 메모">${esc(r.memo)}</textarea><span class="saved"></span></td></tr>`).join(''):'<tr><td colspan="13" class="empty">'+(all.length?'조건에 맞는 신청이 없습니다.':'아직 접수된 신청이 없습니다.')+'</td></tr>';
 }
 async function save(id,patch,el){
   const {error}=await sb.from('touch_applications').update(patch).eq('id',id);
