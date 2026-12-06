@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>신청서 관리 · 현대글로비스 럭비단 터치럭비</title>
+<style>
+@font-face{font-family:"Pretendard";src:url("PretendardVariable.woff2") format("woff2-variations");font-weight:45 920;font-display:swap}
+/* VOICE: 운영 도구. 군더더기 없이
+   IDEA: 사이트와 같은 블루 GNB + 회색 헤더 표로 된 접수 대장
+   PICTURE: 상단 요약 숫자 + 신청자 표
+   COLOUR and TYPE: 현대 블루 #00287a, 글로비스 블루 #1389d2 / Pretendard
+   LAYOUT: GNB → 로그인 또는 요약·도구·표 */
+:root{--blue:#00287a;--sky:#1389d2;--ink:#141415;--muted:#5f6370;--line:#dcdcdc;--th:#f5f5f5;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 "Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+h1,h2{margin:0;line-height:1.25}
+.wrap{max-width:1410px;margin:0 auto;padding:0 max(4vw,16px)}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 20px;border-radius:999px;font:600 14px "Pretendard",sans-serif;border:1px solid currentColor;background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap}
+.pill.fill{background:var(--blue);border-color:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+input,select,textarea{font:15px "Pretendard",sans-serif;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.gnb{background:var(--blue);color:#fff;position:sticky;top:0;z-index:5}
+.gnb .in{display:flex;align-items:center;gap:16px;height:76px;padding:0 clamp(16px,3vw,48px)}
+.gnb img{height:58px;width:auto}
+.gnb b{font-size:17px}
+.gnb .who{margin-inline-start:auto;display:flex;align-items:center;gap:12px;font-size:14px;color:#c9d6ef}
+.gnb .pill{color:#fff;min-height:34px;padding:0 14px}
+@media(max-width:600px){.gnb .who span{display:none}}
+</style>
+<header class="gnb"><div class="in">
+  <img src="logo.png" alt="현대글로비스 럭비단">
+  <b>터치럭비 신청서 관리</b>
+  <div class="who" id="who" hidden><span id="me"></span><button class="pill" id="out" type="button">로그아웃</button></div>
+</div></header>
+
+<style>
+.login{max-width:420px;margin:clamp(48px,10vh,120px) auto;padding:0 16px}
+.login h1{font-size:30px;font-weight:800;margin-bottom:8px}
+.login p{color:var(--muted);margin:0 0 28px}
+.login label{display:block;font-weight:600;margin:16px 0 6px}
+.login input{width:100%;min-height:50px;padding:10px 14px;border:1px solid var(--line);border-radius:0}
+.login input:focus{border-color:var(--blue);outline:none}
+.login .pill{width:100%;min-height:52px;margin-top:24px;font-size:16px}
+.msg{color:#d0342c;font-size:14px;min-height:1.2em;margin-top:12px}
+</style>
+<section class="login" id="login">
+  <h1>관리자 로그인</h1>
+  <p>등록된 운영진 계정으로만 신청서를 볼 수 있습니다.</p>
+  <form id="lf">
+    <label for="le">이메일</label><input id="le" type="email" autocomplete="username" required>
+    <label for="lp">비밀번호</label><input id="lp" type="password" autocomplete="current-password" required>
+    <button class="pill fill" type="submit">로그인</button>
+    <div class="msg" id="lm" role="alert"></div>
+  </form>
+</section>
+
+<style>
+.dash{padding:36px 0 80px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.top h1{font-size:clamp(26px,3vw,38px);font-weight:800}
+.top .sub{color:var(--muted);margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:28px}
+.stats div{padding:20px 16px}
+.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font-size:clamp(26px,3vw,38px);font-weight:800;color:var(--blue);line-height:1.1}
+.stats span{color:var(--muted);font-size:14px}
+.stats small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tools input,.tools select{min-height:42px;padding:8px 12px;border:1px solid var(--line);background:#fff}
+.tools input{flex:1 1 220px}
+.scroll{overflow-x:auto;border-top:2px solid var(--ink)}
+table{width:100%;border-collapse:collapse;min-width:1100px}
+th{background:var(--th);font-weight:600;padding:14px 10px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:center;vertical-align:top}
+th+th,td+td{border-left:1px solid var(--line)}
+td.l{text-align:left}
+tr.done td{background:#f7f9fc;color:#7a8190}
+td input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
+td textarea{width:100%;min-width:160px;min-height:38px;padding:6px 8px;border:1px solid var(--line);resize:vertical}
+.nowrap{white-space:nowrap}
+.empty{padding:60px 16px;text-align:center;color:var(--muted)}
+.saved{color:var(--sky);font-size:12px;display:block;min-height:1em}
+</style>
+<main class="wrap dash" id="dash" hidden>
+  <div class="top">
+    <div><h1>신청 현황</h1><p class="sub" id="upd"></p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" id="reload" type="button">새로고침</button><button class="pill fill" id="csv" type="button">엑셀(CSV) 내려받기</button></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="이름·연락처·메모 검색">
+    <select id="fp"><option value="">전체 포지션</option></select>
+    <select id="fs"><option value="">토요일 참여 전체</option></select>
+    <select id="fc"><option value="">연락 여부 전체</option><option value="no">미연락</option><option value="yes">연락 완료</option></select>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>번호</th><th>신청일</th><th>이름</th><th>연락처</th><th>포지션</th><th>출생연도</th><th>터치럭비 경험</th><th>참여 목적</th><th>토요일 참여</th><th>사이즈</th><th>전달 사항</th><th>연락 완료</th><th>메모</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const URL_='https://ogyrrymgdviqbxnsjrpw.supabase.co',KEY='sb_publishable_IPkxouOHtyTU4oG_HHvv2A_fhVl3ZMJ';
+const sb=window.supabase.createClient(URL_,KEY);
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let all=[];
+const fmt=t=>{const d=new Date(t);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+
+async function show(session){
+  const on=!!session;$('login').hidden=on;$('dash').hidden=!on;$('who').hidden=!on;
+  if(on){$('me').textContent=session.user.email;await load()}
+}
+async function load(){
+  $('rows').innerHTML='<tr><td colspan="13" class="empty">불러오는 중…</td></tr>';
+  const {data,error}=await sb.from('touch_applications').select('id,created_at,name,phone,position,birth_year,touch_exp,purpose,saturday,uniform_size,message,contacted,memo').order('created_at',{ascending:false});
+  if(error){$('rows').innerHTML='<tr><td colspan="13" class="empty">불러오지 못했습니다. 잠시 후 새로고침해 주세요.</td></tr>';return}
+  all=data||[];
+  if(!all.length&&!(await isAdmin())){$('rows').innerHTML='<tr><td colspan="13" class="empty">이 계정은 관리자로 등록되어 있지 않습니다. 담당자에게 등록을 요청해 주세요.</td></tr>';$('stats').innerHTML='';return}
+  fillFilters();render();
+  $('upd').textContent='마지막 업데이트 '+fmt(new Date());
+}
+async function isAdmin(){const {data}=await sb.rpc('is_touch_admin');return !!data}
+function fillFilters(){
+  const opt=(sel,key,label)=>{const cur=$(sel).value;const vals=[...new Set(all.map(r=>r[key]).filter(Boolean))].sort();$(sel).innerHTML='<option value="">'+label+'</option>'+vals.map(v=>'<option>'+esc(v)+'</option>').join('');$(sel).value=vals.includes(cur)?cur:''};
+  opt('fp','position','전체 포지션');opt('fs','saturday','토요일 참여 전체');
+}
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(),p=$('fp').value,s=$('fs').value,c=$('fc').value;
+  return all.filter(r=>(!q||[r.name,r.phone,r.memo,r.message].join(' ').toLowerCase().includes(q))&&(!p||r.position===p)&&(!s||r.saturday===s)&&(!c||(c==='yes')===!!r.contacted));
+}
+function render(){
+  const total=all.length,todo=all.filter(r=>!r.contacted).length,weekly=all.filter(r=>r.saturday==='매주 가능').length;
+  const top=Object.entries(all.reduce((m,r)=>(m[r.position]=(m[r.position]||0)+1,m),{})).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>k+' '+v).join(' · ');
+  $('stats').innerHTML=`<div><b>${total}</b><span>전체 신청</span></div><div><b>${todo}</b><span>미연락</span></div><div><b>${weekly}</b><span>토요일 매주 가능</span></div><div><b>${total?Math.round(all.filter(r=>r.touch_exp!=='처음').length/total*100):0}%</b><span>터치럭비 경험자</span><small>${esc(top)}</small></div>`;
+  const rows=filtered();
+  $('rows').innerHTML=rows.length?rows.map((r,i)=>`<tr class="${r.contacted?'done':''}" data-id="${r.id}">
+    <td>${rows.length-i}</td><td class="nowrap">${fmt(r.created_at)}</td><td class="nowrap"><b>${esc(r.name)}</b></td><td class="nowrap"><a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></td>
+    <td class="nowrap">${esc(r.position)}</td><td>${esc(r.birth_year)}</td><td class="nowrap">${esc(r.touch_exp)}</td><td class="nowrap">${esc(r.purpose)}</td><td class="nowrap">${esc(r.saturday)}</td><td>${esc(r.uniform_size)}</td>
+    <td class="l">${esc(r.message)}</td><td><input type="checkbox" class="ck" ${r.contacted?'checked':''} aria-label="${esc(r.name)} 연락 완료"></td>
+    <td><textarea class="mm" maxlength="500" aria-label="${esc(r.name)} 메모">${esc(r.memo)}</textarea><span class="saved"></span></td></tr>`).join(''):'<tr><td colspan="13" class="empty">'+(all.length?'조건에 맞는 신청이 없습니다.':'아직 접수된 신청이 없습니다.')+'</td></tr>';
+}
+async function save(id,patch,el){
+  const {error}=await sb.from('touch_applications').update(patch).eq('id',id);
+  const r=all.find(x=>x.id===id);
+  if(error){alertBox(el,'저장 실패');return false}
+  Object.assign(r,patch);alertBox(el,'저장됨');return true;
+}
+function alertBox(el,t){const s=el.closest('td').querySelector('.saved')||el.closest('tr').querySelector('.saved');if(s){s.textContent=t;setTimeout(()=>{s.textContent=''},1500)}}
+$('rows').addEventListener('change',async e=>{
+  const tr=e.target.closest('tr');if(!tr)return;const id=+tr.dataset.id;
+  if(e.target.classList.contains('ck')){const ok=await save(id,{contacted:e.target.checked},e.target);if(ok)render();else e.target.checked=!e.target.checked}
+  else if(e.target.classList.contains('mm'))await save(id,{memo:e.target.value.trim()||null},e.target);
+});
+['q','fp','fs','fc'].forEach(id=>$(id).addEventListener('input',render));
+$('reload').addEventListener('click',load);
+$('csv').addEventListener('click',()=>{
+  const cols=[['created_at','신청일'],['name','이름'],['phone','연락처'],['position','포지션'],['birth_year','출생연도'],['touch_exp','터치럭비 경험'],['purpose','참여 목적'],['saturday','토요일 참여'],['uniform_size','사이즈'],['message','전달 사항'],['contacted','연락 완료'],['memo','메모']];
+  const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const lines=[cols.map(c=>cell(c[1])).join(',')].concat(filtered().map(r=>cols.map(([k])=>cell(k==='created_at'?fmt(r[k]):k==='contacted'?(r[k]?'O':''):r[k])).join(',')));
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='터치럭비_신청자_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();
+});
+$('lf').addEventListener('submit',async e=>{
+  e.preventDefault();$('lm').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:$('le').value.trim(),password:$('lp').value});
+  if(error)$('lm').textContent='이메일 또는 비밀번호를 확인해 주세요.';
+});
+$('out').addEventListener('click',()=>sb.auth.signOut());
+sb.auth.onAuthStateChange((_ev,session)=>show(session));
+sb.auth.getSession().then(({data})=>show(data.session));
+}
+</script>
+</body>
+</html>
